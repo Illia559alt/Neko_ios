@@ -23,9 +23,11 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1
           echo "=== ОШИБКИ ==="
-          grep -E "error:" build.log | sort -u | head -40
+          grep -n -iE "error|failed|fatal|invalid" build.log | head -30
+          echo "=== ХВОСТ ЛОГА ==="
+          tail -n 30 build.log
           echo "=== КОНЕЦ ==="
-          test -f build/Build/Products/Release-iphoneos/NekoSurf.app
+          test -d build/Build/Products/Release-iphoneos/NekoSurf.app
       - name: Package IPA
         working-directory: NekoSurfiOS
         run: |
