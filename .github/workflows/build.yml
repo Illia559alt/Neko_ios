@@ -18,9 +18,14 @@ jobs:
       - name: Build (unsigned)
         working-directory: NekoSurfiOS
         run: |
+          set +e
           xcodebuild -project NekoSurf.xcodeproj -scheme NekoSurf -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1
+          echo "=== ОШИБКИ ==="
+          grep -E "error:" build.log | sort -u | head -40
+          echo "=== КОНЕЦ ==="
+          test -f build/Build/Products/Release-iphoneos/NekoSurf.app
       - name: Package IPA
         working-directory: NekoSurfiOS
         run: |
